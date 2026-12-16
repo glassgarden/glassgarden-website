@@ -56,12 +56,16 @@ const write = (file, header, name, value) =>
 
 // projects: one file each. Front matter + body = summary. A project with `release: true` is also a release
 // card (releases page, home tiles); its stage gives the status (bloom = out, growing = growing).
-const RELEASE_ONLY = ["release", "releaseOrder", "year", "tags", "license", "credits", "changes", "audio", "duration", "seed", "image"];
+const RELEASE_ONLY = ["release", "releaseOrder", "released", "year", "tags", "license", "credits", "changes", "audio", "duration", "seed", "image"];
 const projects = readDir("projects").map(({ data, text, slug }) => ({ ...data, slug, summary: plain(text) }));
 
 const releases = projects
   .filter((p) => p.release)
-  .sort((a, b) => (a.releaseOrder ?? 1e9) - (b.releaseOrder ?? 1e9))
+  // newest `released` date first (YYYY-MM or YYYY-MM-DD); cards without one follow, by releaseOrder
+  .sort((a, b) => {
+    const da = a.released ? String(a.released) : "", db = b.released ? String(b.released) : "";
+    return da !== db ? (da < db ? 1 : -1) : (a.releaseOrder ?? 1e9) - (b.releaseOrder ?? 1e9);
+  })
   .map((p) => {
     const status = p.stage === "bloom" ? "out" : p.stage;
     const { slug, title, kind, summary, links, tags, year, license, credits, changes, audio, duration, seed, image } = p;

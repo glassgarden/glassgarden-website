@@ -27,7 +27,7 @@ npm run build
 
 `tools/build.mjs` builds the whole site into `_site/`: the pages, `assets/` and `audio/` copied as they are, plus `data/releases.js`, `data/garden.js` and `data/notes.js` (which the pages load) and `feed.xml`, generated from the markdown. `_site/` is not committed: pushing to `main` runs the build in GitHub Actions and deploys it. To preview, run `make dev` (or `npm run dev`).
 
-Files starting with `_` are not items. `order` sorts projects inside their stage (lowest first) and `releaseOrder` sorts the releases page (lowest first, so newest first); notes sort by `date`, with `order` only to break a tie on the same day.
+Files starting with `_` are not items. `order` sorts projects inside their stage (lowest first) and the releases page sorts by `released` (newest first), with `releaseOrder` (lowest first) for cards that have no date; notes sort by `date`, with `order` only to break a tie on the same day.
 
 ### Projects: `content/projects/<slug>.md`
 
@@ -61,7 +61,8 @@ checklist:                       # optional, shown on the garden: done and next
 
 # only for projects on the releases page:
 release: true
-releaseOrder: 4                  # lowest first; newest first
+released: "2026-12"              # YYYY-MM or YYYY-MM-DD; newest first, so a new release needs nothing else
+releaseOrder: 4                  # optional, only for older cards without `released` (lowest first)
 year: "2026"
 tags: [norns, browser]           # optional: what it runs on, shown as small chips
 license: GPL-3.0                 # optional, shown with the year
